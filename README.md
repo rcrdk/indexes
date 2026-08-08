@@ -6,12 +6,27 @@ Personal catalog of tools, configs, and workflows I use day to day. Each entry l
 
 ## 🤖 AI Tools
 
-Shared agent config for rcrdk TypeScript/React repos lives in **[agent-kit](https://github.com/rcrdk/agent-kit)** — Cursor/Claude rules (`.mdc`), `/rcrdk-*` slash commands, bundled **skills** (`SKILL.md`), bootstrap script, and docs for the wider stack (Codebase Memory MCP, Superpowers, Karpathy Guidelines).
+Shared agent config for rcrdk TypeScript/React repos lives in **[agent-kit](https://github.com/rcrdk/agent-kit)** — Cursor/Claude rules (`.mdc`), workflow **personas**, `/rcrdk-*` slash commands, bundled **skills** (`SKILL.md`), bootstrap script, and docs for the wider stack (Codebase Memory MCP, Superpowers, Karpathy Guidelines).
 
 | Resource | Description |
 | -------- | ----------- |
-| [agent-kit](https://github.com/rcrdk/agent-kit) | Rules (flat `rules/*.mdc` — every rule applies to every consumer), commands, bundled `skills/`, `setup-consumer.mjs`, templates |
-| [agent-kit README](https://github.com/rcrdk/agent-kit/blob/main/README.md) | Quick start, slash commands, skills wiring, ecosystem, consumer layout |
+| [agent-kit](https://github.com/rcrdk/agent-kit) | Rules (flat `rules/*.mdc` — every rule applies to every consumer), `personas/`, commands, bundled `skills/`, `setup-consumer.mjs`, templates |
+| [agent-kit README](https://github.com/rcrdk/agent-kit/blob/main/README.md) | Quick start, personas, slash commands, skills wiring, ecosystem, consumer layout |
+| [Foundations](https://github.com/rcrdk/agent-kit/blob/main/docs/foundations.md) | How rules, personas, commands, and skills fit together |
+| [Flows and adoption](https://github.com/rcrdk/agent-kit/blob/main/docs/flows-and-adoption.md) | Strict/Lean pipelines and rollout into a repo |
+
+**Personas** — role agents symlinked into `.cursor/agents` and `.claude/agents`, invoked as slash commands:
+
+| Persona | Purpose |
+| ------- | ------- |
+| `/plan` · `/do` | Plan with steps and handoff; implement the plan directly |
+| `/review` · `/secure` | Critical code review; vulnerability, auth, and data-exposure gate |
+| `/debug` · `/test` | Diagnose errors and hard-to-reproduce issues; write tests and edge cases |
+| `/refactor` · `/architect` | Behavior-preserving cleanup; system design and structure |
+| `/git` · `/doc` | Branches, semantic commits, PRs, conflicts; technical docs and JSDoc |
+| `/devops` · `/sre` | CI/CD and deploy platform; observability, incidents, post-mortems |
+| `/product` · `/data` | Prioritization and problem framing; data modeling, pipelines, quality |
+| `/intake` · `/restart` | Generate `project.mdc` from README; restart local services and free ports |
 
 **Slash commands** (all repos that vendor agent-kit):
 
@@ -23,12 +38,21 @@ Shared agent config for rcrdk TypeScript/React repos lives in **[agent-kit](http
 | `/rcrdk-commit-unstaged` | Small Conventional Commits from unstaged/untracked changes |
 | `/rcrdk-review-rules` | Review branch diff against project rules |
 | `/rcrdk-fix-tests` | Fix broken tests only |
+| `/rcrdk-full-delivery` | Strict pipeline in one request — plan, code, debug, tests, review, security |
+| `/rcrdk-hotfix` | Lean mode — implement + debug + light review |
+| `/rcrdk-debug-and-fix` | Root-cause diagnosis plus a minimal fix |
+| `/rcrdk-dual-review` | Code review + security pass before a sensitive merge |
+| `/rcrdk-document-commit` | Focused docs plus a conventional commit message |
+| `/rcrdk-honest-close` | Honest close — symptom/cause/evidence triad and delivery summary |
+| `/rcrdk-platform-pipeline` | CI/CD or deploy-only change (DevOps focus) |
+| `/rcrdk-prod-incident` | Production incident — SRE triage and next steps |
 
 **Skills** — symlinked into `.cursor/skills` and `.claude/skills` via `pnpm setup:agents`:
 
 | Skill | Source | Notes |
 | ----- | ------ | ----- |
 | [Karpathy Guidelines](https://github.com/rcrdk/agent-kit/blob/main/skills/karpathy-guidelines/SKILL.md) | Bundled in agent-kit | Behavioral guidelines — minimal diffs, verifiable success criteria |
+| [Bundled skill set](https://github.com/rcrdk/agent-kit/blob/main/skills/README.md) | Bundled in agent-kit | `tdd`, `clean`, `debugger`, `code-reviewer`, `logic-reviewer`, `security-reviewer`, `performance`, `interviewer`, `evidence-verifier` |
 | [Superpowers](https://github.com/obra/superpowers) | Optional submodule (`.agents/superpowers`) | Brainstorming, TDD, planning, subagent workflows |
 | Payment / marketing / design skills | Optional submodules under `.agents/` | Asaas, AbacatePay, marketingskills, emil-skills, etc. |
 
@@ -36,7 +60,7 @@ Shared agent config for rcrdk TypeScript/React repos lives in **[agent-kit](http
 
 | Repo | Project key | Skills layout | Notes |
 | ---- | ----------- | ------------- | ----- |
-| [rcrdk/utils](https://github.com/rcrdk/utils) | `utils` | `agents/skills/` | Rules, commands, bundled Karpathy skill |
+| [rcrdk/utils](https://github.com/rcrdk/utils) | `utils` | `agents/skills/` | Rules, personas, commands, bundled skills |
 
 Edit rules, commands, and bundled skills in **agent-kit**, not in consumer repos. Bump the submodule SHA in each consumer after agent-kit changes.
 
