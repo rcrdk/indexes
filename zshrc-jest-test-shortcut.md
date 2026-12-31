@@ -4,7 +4,7 @@ Shell helper for running Jest tests in Node/Next.js projects. Defined in `~/.zsh
 
 ## Overview
 
-`jest-test` wraps `yarn jest -u` and accepts mixed arguments: directories, files, or Jest name patterns. It classifies each argument automatically and runs the appropriate Jest mode.
+`jest-test` wraps `yarn jest -u` and accepts mixed arguments: directories, files, or patterns that match test file paths. It classifies each argument automatically and runs the appropriate Jest mode.
 
 | Mode | When used | Jest invocation |
 |------|-----------|-----------------|
@@ -13,11 +13,13 @@ Shell helper for running Jest tests in Node/Next.js projects. Defined in `~/.zsh
 
 Path mode takes precedence. If any argument resolves to a file or directory, pattern arguments in the same invocation are ignored.
 
-Both modes pass arguments straight to Jest — directories are not expanded into individual test files in the shell. Jest discovers tests under a directory itself.
+Directories are not expanded into individual test files in the shell. Jest discovers tests under a directory itself.
+
+Jest reads each argument as a regular expression, so `(shop)` or `[slug]` in a path would not match the folder with that name. Path mode escapes these characters with `${(b)arg}`.
 
 Flags:
 
-- `-u` — update Jest snapshots
+- `-u` — update Jest snapshots. Check the diff before you commit, because a wrong snapshot is accepted too
 - `--coverage=false` — skip coverage collection for faster focused runs
 - `--silent` — suppress console output from tests (failures still reported)
 
@@ -30,7 +32,7 @@ jest-test src/components/Button/Button.test.tsx
 # Run all tests under a directory (Jest discovers recursively)
 jest-test src/components/Button
 
-# Run tests matching a Jest pattern (file/name filter)
+# Run test files whose path matches a pattern
 jest-test Button
 
 # Multiple files
@@ -91,8 +93,8 @@ If a path fails, verify the quoted path exists (`ls 'app/(dashboard)/settings'`)
 
 For each argument, `jest-test` applies this logic:
 
-1. **Directory or existing file** — added to the Jest path list as-is (Jest handles discovery under directories).
-2. **Anything else** — treated as a Jest test name pattern (e.g. `-t` style matching via Jest’s positional args).
+1. **Directory or existing file** — escaped and added to the Jest path list (Jest handles discovery under directories).
+2. **Anything else** — treated as a pattern for test file paths. It does not match test names; Jest uses `-t` for those.
 
 If no paths and no patterns were given, it prints an error and exits with code `1`:
 
@@ -122,10 +124,16 @@ jest-test src/features/checkout
 jest-test src/features/checkout/Checkout.test.tsx
 ```
 
-### Run tests whose names match a substring
+### Run test files whose path contains a word
 
 ```bash
-jest-test "renders loading state"
+jest-test checkout
+```
+
+To filter by test name, call Jest directly:
+
+```bash
+yarn jest -t "renders loading state"
 ```
 
 ### Mixed args (paths win)
@@ -158,7 +166,7 @@ __jest-test() {
 
   for arg in "$@"; do
     if [[ -d "$arg" ]] || [[ -f "$arg" ]]; then
-      jest_paths+=("$arg")
+      jest_paths+=("${(b)arg}")
     else
       test_patterns+=("$arg")
     fi
