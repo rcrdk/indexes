@@ -13,7 +13,9 @@ Shell helper for running Jest tests in Node/Next.js projects. Defined in `~/.zsh
 
 Path mode takes precedence. If any argument resolves to a file or directory, pattern arguments in the same invocation are ignored.
 
-Both modes pass arguments straight to Jest — directories are not expanded into individual test files in the shell. Jest discovers tests under a directory itself.
+Directories are not expanded into individual test files in the shell. Jest discovers tests under a directory itself.
+
+Jest reads each argument as a regular expression, so `(shop)` or `[slug]` in a path would not match the folder with that name. Path mode escapes these characters with `${(b)arg}`.
 
 Flags:
 
@@ -91,7 +93,7 @@ If a path fails, verify the quoted path exists (`ls 'app/(dashboard)/settings'`)
 
 For each argument, `jest-test` applies this logic:
 
-1. **Directory or existing file** — added to the Jest path list as-is (Jest handles discovery under directories).
+1. **Directory or existing file** — escaped and added to the Jest path list (Jest handles discovery under directories).
 2. **Anything else** — treated as a Jest test name pattern (e.g. `-t` style matching via Jest’s positional args).
 
 If no paths and no patterns were given, it prints an error and exits with code `1`:
@@ -158,7 +160,7 @@ __jest-test() {
 
   for arg in "$@"; do
     if [[ -d "$arg" ]] || [[ -f "$arg" ]]; then
-      jest_paths+=("$arg")
+      jest_paths+=("${(b)arg}")
     else
       test_patterns+=("$arg")
     fi
