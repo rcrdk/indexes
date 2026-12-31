@@ -44,10 +44,10 @@ repo-clean
 Equivalent to:
 
 ```bash
-clear && npx jest --clearCache && git branch --merged | egrep -v "(^\*|master|main|v2|dev|staging)" | xargs git branch -d
+clear && npx jest --clearCache && git branch --merged | egrep -v "(^\*|master|main|v1|v2|dev|staging)" | xargs git branch -d
 ```
 
-**Protected branches** (never deleted): current branch (`*`), `master`, `main`, `v2`, `dev`, `staging`.
+**Protected branches** (never deleted): current branch (`*`), `master`, `main`, `v1`, `v2`, `dev`, `staging`.
 
 **When to use:** after merging PRs locally, when Jest behaves oddly after dependency changes, or periodic branch hygiene.
 
@@ -62,7 +62,7 @@ Add to `~/.zshrc`:
 ```zsh
 # Git workflow — sync main and clean merged branches
 alias git-pull-main='clear && git fetch --all && git pull origin main --rebase'
-alias repo-clean='clear && npx jest --clearCache && git branch --merged | egrep -v "(^\*|master|main|v2|dev|staging)" | xargs git branch -d'
+alias repo-clean='clear && npx jest --clearCache && git branch --merged | egrep -v "(^\*|master|main|v1|v2|dev|staging)" | xargs git branch -d'
 ```
 
 Reload the shell after editing:
